@@ -10,21 +10,33 @@ package Chess.Pieces.piece;
  * @author Admin
  */
 public enum Types {
-   PAWN(100),
-   KNIGHT(300),
-   ROOK(500),
-   QUEEN(900),
-   BISHOP(300),
-   KING(10000);
-   
-   private final int value;
-   
-   private Types(int value){
-       this.value = value;
-   }    
-   
-   public int getValue() {
-       return this.value;
-   }
-}
 
+    PAWN(100, "P"),
+    KNIGHT(300, "N"),
+    BISHOP(330, "B"),
+    ROOK(500, "R"),
+    QUEEN(900, "Q"),
+    KING(1000, "K");
+
+    public Types types;
+    private final int value;
+    private final String pieceName;
+
+    public int getPieceValue() {
+        return this.value;
+    }
+
+    @Override
+    public String toString() {
+        return this.pieceName;
+    }
+
+    public Types getPieceType() {
+        return this.types;
+    }
+
+    Types(final int value, final String pieceName) {
+        this.value = value;
+        this.pieceName = pieceName;
+    }
+}

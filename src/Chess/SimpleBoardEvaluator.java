@@ -8,7 +8,7 @@ package Chess;
  *
  * @author mecova
  */
-import Chess.Pieces.piece.Pieces;
+import Chess.Pieces.piece.Piece;
 
 import java.util.List;
 import java.util.Map;
@@ -64,7 +64,7 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
     private static final SimpleBoardEvaluator INSTANCE = new SimpleBoardEvaluator();
 
     SimpleBoardEvaluator() {
-
+        System.out.println("Bonus za útok: " + ATTACK_MULTIPLIER);
     }
 
     public static SimpleBoardEvaluator get() {
@@ -140,10 +140,10 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
     private static int attacks(final Player player) {
         int score = 0;
         for (final Move move : player.getLegalMoves()) {
-            if (move.isAttack()) { //I need to create a method isAttack() in class Move (package Chess)
-                final Pieces mover = move.getMovedPiece(); //I need to create this method in class Chess.Move
-                final Pieces victim = move.getAttackedPiece(); //I need to create this method in class Chess.Move
-                if (move.getPieceValue() <= victim.getPieceValue()) { //I need to create this method in two classes: Move and Pieces
+            if (move.isAttack()) {
+                final Piece mover = move.getMovedPiece();
+                final Piece victim = move.getAttackedPiece();
+                if (mover.getPieceValue() <= victim.getPieceValue()) {
                     score += 2;
                 }
             }
@@ -157,18 +157,20 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
         int knightCount = 0;
         int pawnCount = 0;
         for (final int index : player.getActivePieces()) {
-            final Pieces p = player.getBoard().getPiece(index);
-            score += p.getPieceValue() + p.locationBonus(); //I need to create this methods
-            switch (p.getPieceType()) {
-                case BISHOP:
-                    bishopCount++;
-                    break;
-                case KNIGHT:
-                    knightCount++;
-                    break;
-                case PAWN:
-                    pawnCount++;
-                    break;
+            final Piece p = player.getBoard().getPiece(index, index);
+            if (p != null) {
+                score += p.getPieceValue() + p.locationBonus(); //I need to create this methods
+                switch (p.getPieceType()) {
+                    case BISHOP:
+                        bishopCount++;
+                        break;
+                    case KNIGHT:
+                        knightCount++;
+                        break;
+                    case PAWN:
+                        pawnCount++;
+                        break;
+                }
             }
         }
         final int bishopBonus = (bishopCount == 2 ? TWO_BISHOP_BONUS : NO_BONUS);
@@ -190,7 +192,7 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
         int penalty = 0;
         final Chessboard board = player.getBoard();
         for (final int pos : player.getActivePieces()) {
-            final Pieces piece = board.getPiece(pos);
+            final Piece piece = board.getPiece(pos, pos);
             //Find cheapest attacker
             int cheapestAttacker = Integer.MAX_VALUE;
             boolean isAttacked = false;
@@ -300,7 +302,10 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
             @Override
             public int apply(final Player p,
                     final int d) {
+                if(p != null){
                 return castle(p);
+                }
+                return 0;
             }
         }, MATERIAL {
             @Override
@@ -327,5 +332,5 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
                 return pieceSafety(p);
             }
         };
-    }    
+    }
 }

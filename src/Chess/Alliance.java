@@ -20,8 +20,7 @@ public enum Alliance {
         public boolean isBlack() {
             return false;
         }
-        
-        
+       
         @Override
         public int getDirection() {
             return UP_DIRECTION;
@@ -31,6 +30,7 @@ public enum Alliance {
         public int getOppositeDirection() {
             return DOWN_DIRECTION;
         }
+
 
         @Override
         public boolean isPawnPromotionSquare(int position) {
@@ -42,13 +42,13 @@ public enum Alliance {
                 final BlackPlayer blackPlayer) {
             return whitePlayer;
         }
-        
+
         @Override
         public String toString() {
             return "White";
         }
-        
-            @Override
+
+          @Override
         public int pawnBonus(final int position) {
             return BoardUtils.WHITE_PAWN_PREFERRED_COORDINATES[position];
         }
@@ -62,12 +62,12 @@ public enum Alliance {
         public int bishopBonus(final int position) {
             return BoardUtils.WHITE_BISHOP_PREFERRED_COORDINATES[position];
         }
-        
-        @Override
+
+        @Override 
         public int rookBonus(final int position) {
             return BoardUtils.WHITE_ROOK_PREFERRED_COORDINATES[position];
         }
-        
+
         @Override
         public int queenBonus(final int position) {
             return BoardUtils.WHITE_QUEEN_PREFERRED_COORDINATES[position];
@@ -77,10 +77,10 @@ public enum Alliance {
         public int kingBonus(final int position) {
             return BoardUtils.WHITE_KING_PREFERRED_COORDINATES[position];
         }
-        
+
     },
     BLACK {
-    
+        
         @Override
         public boolean isWhite() {
             return false;
@@ -91,7 +91,6 @@ public enum Alliance {
             return true;
         }
         
-            
         @Override
         public int getDirection() {
             return DOWN_DIRECTION;
@@ -104,7 +103,7 @@ public enum Alliance {
 
         @Override
         public boolean isPawnPromotionSquare(int position) {
-            return BoardUtils.EIGHTH_ROW.get(position);
+            return BoardUtils.EIGHTH_ROW.get(position); 
         }
 
         @Override
@@ -113,12 +112,12 @@ public enum Alliance {
             return blackPlayer;
 
         }
-        
-         @Override
+
+          @Override
         public String toString() {
             return "Black";
         }
-         
+        
         @Override
         public int pawnBonus(final int position) {
             return BoardUtils.BLACK_PAWN_PREFERRED_COORDINATES[position];
@@ -133,12 +132,13 @@ public enum Alliance {
         public int bishopBonus(final int position) {
             return BoardUtils.BLACK_BISHOP_PREFERRED_COORDINATES[position];
         }
-        
+
         @Override
         public int rookBonus(final int position) {
             return BoardUtils.BLACK_ROOK_PREFERRED_COORDINATES[position];
         }
-        
+
+          
         @Override
         public int queenBonus(final int position) {
             return BoardUtils.BLACK_QUEEN_PREFERRED_COORDINATES[position];
@@ -154,17 +154,17 @@ public enum Alliance {
     public abstract int getDirection();
 
     public abstract int getOppositeDirection();
-    
+
     public abstract int pawnBonus(int position);
 
     public abstract int knightBonus(int position);
 
     public abstract int bishopBonus(int position);
-    
+
     public abstract int rookBonus(int position);
-    
+
     public abstract int queenBonus(int position);
-     
+
     public abstract int kingBonus(int position);
 
     public abstract boolean isWhite();
@@ -175,9 +175,9 @@ public enum Alliance {
 
     public abstract Player choosePlayerByAlliance(final WhitePlayer whitePlayer,
             final BlackPlayer blackPlayer);
-    
+
     private static final int UP_DIRECTION = -1;
 
-    private static final int DOWN_DIRECTION = 1;
+    private static final int DOWN_DIRECTION = 1;        
 
 }

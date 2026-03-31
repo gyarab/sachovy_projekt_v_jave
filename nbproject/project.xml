@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://www.netbeans.org/ns/project/1">
+    <type>org.netbeans.modules.java.j2seproject</type>
+    <configuration>
+        <data xmlns="http://www.netbeans.org/ns/j2se-project/3">
+            <name>IOC_Meca</name>
+            <source-roots>
+                <root id="src.dir"/>
+            </source-roots>
+            <test-roots>
+                <root id="test.src.dir"/>
+            </test-roots>
+        </data>
+        <spellchecker-wordlist xmlns="http://www.netbeans.org/ns/spellchecker-wordlist/1">
+            <word>BlackPlayer</word>
+            <word>bílou</word>
+            <word>bílá</word>
+            <word>bílého</word>
+            <word>ChessPositionSetter</word>
+            <word>Chesswindow</word>
+            <word>Chesswindowpanel</word>
+            <word>danou</word>
+            <word>figur</word>
+            <word>figura</word>
+            <word>figuru</word>
+            <word>figury</word>
+            <word>hodnocení</word>
+            <word>hodnota</word>
+            <word>hodnotu</word>
+            <word>invertovanou</word>
+            <word>je</word>
+            <word>Metoda</word>
+            <word>MiniMax</word>
+            <word>MoveGenerator</word>
+            <word>MoveResult</word>
+            <word>MoveStatus</word>
+            <word>MoveStrategy</word>
+            <word>MoveTransition</word>
+            <word>MoveUtils</word>
+            <word>nebo</word>
+            <word>PawnStructureAnalyzer</word>
+            <word>pokud</word>
+            <word>používají</word>
+            <word>pozic</word>
+            <word>PromotionPanel</word>
+            <word>PSQT</word>
+            <word>SimpleBoardEvaluator</word>
+            <word>sloupec</word>
+            <word>tabulku</word>
+            <word>tabulky</word>
+            <word>Tato</word>
+            <word>vrací</word>
+            <word>WhitePlayer</word>
+            <word>černou</word>
+            <word>černá</word>
+            <word>Černé</word>
+            <word>černého</word>
+            <word>řada</word>
+            <word>řádek</word>
+            <word>šachových</word>
+        </spellchecker-wordlist>
+    </configuration>
+</project>

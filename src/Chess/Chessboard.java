@@ -4,6 +4,8 @@ import Chess.Pieces.piece.*;
 import java.util.*;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class Chessboard {
 
@@ -13,7 +15,8 @@ public final class Chessboard {
     public static final int HALF_SQUARE_SIZE = SQUARE_SIZE / 2;
     public static final int BOARD_SIZE = 64;
 
-    private final Pieces[] boardPieces;
+    private final Alliance alliance = Alliance.WHITE;
+    private final Piece[] boardPieces;
     private final int[] whitePieceCoordinates;
     private final int[] blackPieceCoordinates;
     private final WhitePlayer whiteplayer;
@@ -22,15 +25,15 @@ public final class Chessboard {
     private final Pawn enPassantPawn;
 
     private int evaluation; //actual value of position
-    private Pieces[][] board = new Pieces[MAX_ROW][MAX_COL];
-    private ArrayList<Pieces> pieces = new ArrayList<>();
-    private Stack<Move> moveHistory = new Stack<>();
+    private Piece[][] board = new Piece[MAX_ROW][MAX_COL];
+    private ArrayList<Piece> pieces = new ArrayList<>();
+    private final Stack<Move> moveHistory = new Stack<>();
 
     private static final Chessboard STANDARD_BOARD = createStandardBoardImpl();
 
     private int sideToMove = Chesswindowpanel.WHITE;
 
-    Chessboard(Builder builder) {
+    public Chessboard(Builder builder) {
         this.boardPieces = builder.boardPieces;
         this.whitePieceCoordinates = calculateActiveIndexes(boardPieces, Alliance.WHITE);
         this.blackPieceCoordinates = calculateActiveIndexes(boardPieces, Alliance.BLACK);
@@ -42,8 +45,68 @@ public final class Chessboard {
         this.currentPlayer = builder.nextMoveMaker.choosePlayerByAlliance(this.whiteplayer, this.blackPlayer);
     }
 
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        final Chessboard other = (Chessboard) obj;
+        return Arrays.equals(this.boardPieces, other.boardPieces)
+                && this.currentPlayer.getAlliance() == other.currentPlayer.getAlliance()
+                && Objects.equals(this.enPassantPawn, other.enPassantPawn)
+                && this.whiteplayer.isKingSideCastleCapable() == other.whiteplayer.isKingSideCastleCapable()
+                && this.whiteplayer.isQueenSideCastleCapable() == other.whiteplayer.isQueenSideCastleCapable()
+                && this.blackPlayer.isKingSideCastleCapable() == other.blackPlayer.isKingSideCastleCapable()
+                && this.blackPlayer.isQueenSideCastleCapable() == other.blackPlayer.isQueenSideCastleCapable();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                Arrays.hashCode(this.boardPieces),
+                this.currentPlayer.getAlliance(),
+                this.enPassantPawn,
+                this.whiteplayer.isKingSideCastleCapable(),
+                this.whiteplayer.isQueenSideCastleCapable(),
+                this.blackPlayer.isKingSideCastleCapable(),
+                this.blackPlayer.isQueenSideCastleCapable()
+        );
+    }
+
+    @Override
+    public String toString() {
+        final StringBuilder builder = new StringBuilder("\n");
+        for (int i = 0; i < BoardUtils.NUM_TILES; i++) {
+            final String tileText = prettyPrint(this.boardPieces[i]);
+            builder.append(String.format("%3s", tileText));
+            if ((i + 1) % 8 == 0) {
+                builder.append("\n");
+            }
+        }
+        return builder.toString();
+    }
+
+    private static String prettyPrint(final Piece piece) {
+        if (piece != null) {
+            return piece.getPieceAllegiance().isBlack()
+                    ? piece.toString().toLowerCase() : piece.toString();
+        }
+        return "-";
+    }
+
     public int getSideToMove() {
         return sideToMove;
+    }
+
+    public int[] getWhitePieceCoordinates() {
+        return this.whitePieceCoordinates;
+    }
+
+    public int[] getBlackPieceCoordinates() {
+        return this.blackPieceCoordinates;
     }
 
     public WhitePlayer whitePlayer() {
@@ -52,21 +115,23 @@ public final class Chessboard {
 
     public BlackPlayer blackPlayer() {
         return this.blackPlayer;
+
     }
 
     public Player currentPlayer() {
         return this.currentPlayer;
+
     }
 
-    public Pieces[] getBoardPieces() {
+    public Piece[] getBoardPieces() {
         return this.boardPieces;
     }
 
-    public Pieces[] getPieces() {
-        return this.boardPieces;
+    public Piece getPiece(int coordinate) {
+        return boardPieces[coordinate];
     }
 
-    public Pieces[] getBoardCopy() {
+    public Piece[] getBoardCopy() {
         return this.boardPieces.clone();
     }
 
@@ -74,8 +139,16 @@ public final class Chessboard {
         return STANDARD_BOARD;
     }
 
+    public Chessboard getStandardBoard() {
+        return STANDARD_BOARD;
+    }
+
     public Pawn getEnPassantPawn() {
         return this.enPassantPawn;
+    }
+
+    public Stack<Move> getMoveHistory() {
+        return this.moveHistory;
     }
 
     public void switchSide() {
@@ -87,33 +160,44 @@ public final class Chessboard {
     /* =========================
        GETTERS
        ========================= */
-    public Collection<Pieces> getAllPieces() {
-        final List<Pieces> allPieces = new ArrayList<>(this.whitePieceCoordinates.length + this.blackPieceCoordinates.length);
+    public Collection<Piece> getAllPieces() {
+        final List<Piece> allPieces = new ArrayList<>(this.whitePieceCoordinates.length + this.blackPieceCoordinates.length);
         for (final int index : this.whitePieceCoordinates) {
             allPieces.add(this.boardPieces[index]);
         }
         for (final int index : this.blackPieceCoordinates) {
             allPieces.add(this.boardPieces[index]);
         }
+        System.out.println(Arrays.toString(boardPieces));
         return Collections.unmodifiableList(allPieces);
     }
 
-    public Pieces[] getPiece(int sq) {
-        return board[sq];
+    public Piece getPiece(int col, int row) {
+
+        if (row < 0 || row >= MAX_ROW || col < 0 || col >= MAX_COL) {
+            return null;
+        }
+        return board[row][col];
+    }
+
+    public Alliance getPieceAllegiance() {
+        return alliance;
     }
 
     /* =========================
        BOARD SETUP
        ========================= */
-    public void setPieces(ArrayList<Pieces> newPieces) {
+    public void setPieces(ArrayList<Piece> newPieces) {
         pieces = newPieces;
         rebuildBoard();
     }
 
     private void rebuildBoard() {
-        board = new Pieces[MAX_ROW][MAX_COL];
-        for (Pieces p : pieces) {
-            board[p.row][p.col] = p;
+        board = new Piece[MAX_ROW][MAX_COL];
+        for (Piece p : pieces) {
+            if (p != null) {
+                board[p.row][p.col] = p; // používáme potvrzenou pozici
+            }
         }
     }
 
@@ -126,13 +210,22 @@ public final class Chessboard {
         return evaluation;
     }
 
+    public boolean isEmpty(int col, int row) {
+        return getPiece(col, row) == null;
+    }
+
+    public boolean isEnemy(int col, int row, boolean isWhite) {
+        Piece p = getPiece(col, row);
+        return p != null && p.isWhite() != isWhite;
+    }
+
     /* =========================
        CHECK
        ========================= */
     public boolean isKingInCheck(int color) {
-        Pieces king = null;
+        Piece king = null;
 
-        for (Pieces p : pieces) {
+        for (Piece p : pieces) {
             if (p.color == color && p.type == Types.KING) {
                 king = p;
                 break;
@@ -143,7 +236,7 @@ public final class Chessboard {
 
         }
 
-        for (Pieces p : pieces) {
+        for (Piece p : pieces) {
             if (p.color != color && p.canMove(king.col, king.row)) {
                 return true;
             }
@@ -153,24 +246,52 @@ public final class Chessboard {
 
     public void initializeEvaluation() {
         evaluation = 0;
-        for (Pieces p : pieces) {
+        for (Piece p : pieces) {
             int sq = p.row * 8 + p.col;
             if (!p.isWhite()) {
-                sq ^= 56;
+                sq ^= 56; //bitový XOR - k otočení šachovnice pro černé 
             }
 
-            evaluation += p.isWhite()
-                    ? psqt.getPieceTableValue(p.getType(), sq)
-                    : -psqt.getPieceTableValue(p.getType(), sq);
+            evaluation += psqt.getPieceTableValue(p.getType(), p.col, p.row, p.isWhite());
         }
     }
 
-    private static Chessboard createStandardBoardImpl() {
+    public static Chessboard createStandardBoardImpl() {
+
         final Builder builder = new Builder();
-        //Black layout
-        //White layout
-        //return builder.build();
-        return null;
+
+        // black
+        builder.setPiece(new Rook(Alliance.BLACK, 0, false));
+        builder.setPiece(new Knight(Alliance.BLACK, 1, false));
+        builder.setPiece(new Bishop(Alliance.BLACK, 2, false));
+        builder.setPiece(new Queen(Alliance.BLACK, 3, false));
+        builder.setPiece(new King(Alliance.BLACK, 4, false));
+        builder.setPiece(new Bishop(Alliance.BLACK, 5, false));
+        builder.setPiece(new Knight(Alliance.BLACK, 6, false));
+        builder.setPiece(new Rook(Alliance.BLACK, 7, false));
+
+        for (int i = 8; i < 16; i++) {
+            builder.setPiece(new Pawn(Alliance.BLACK, i, false));
+        }
+
+        // white
+        for (int i = 48; i < 56; i++) {
+            builder.setPiece(new Pawn(Alliance.WHITE, i, false));
+        }
+
+        builder.setPiece(new Rook(Alliance.WHITE, 56, false));
+        builder.setPiece(new Knight(Alliance.WHITE, 57, false));
+        builder.setPiece(new Bishop(Alliance.WHITE, 58, false));
+        builder.setPiece(new Queen(Alliance.WHITE, 59, false));
+        builder.setPiece(new King(Alliance.WHITE, 60, false));
+        builder.setPiece(new Bishop(Alliance.WHITE, 61, false));
+        builder.setPiece(new Knight(Alliance.WHITE, 62, false));
+        builder.setPiece(new Rook(Alliance.WHITE, 63, false));
+
+        //white to move
+        builder.setMoveMaker(Alliance.WHITE);
+
+        return builder.build();
     }
 
     public Collection<Move> getAllLegalMoves() {
@@ -179,66 +300,77 @@ public final class Chessboard {
                 .collect(Collectors.toList());
     }
 
-    private Collection<Move> calculateLegalMoves(final Pieces[] boardConfig,
-            final int[] pieces) {
+    private Collection<Move> calculateLegalMoves(final Piece[] boardConfig,
+            final int[] pieceIndexes) {
         final Collection<Move> legalsMove = new ArrayList<>();
-        for (final int piece_index : pieces) {
-            legalsMove.addAll(boardConfig[piece_index].calculateLegalMoves(this));
+        for (final int piece_index : pieceIndexes) {
+            Piece p = boardConfig[piece_index];
+            if (p != null) {
+
+                Collection<Move> pieceMoves = p.calculateLegalMoves(this);
+                legalsMove.addAll(pieceMoves);
+
+                System.out.println("Piece: " + p.getClass().getSimpleName() + " row=" + p.row + " col=" + p.col);
+                System.out.println("Moves: " + p.calculateLegalMoves(this));
+            }
         }
-        System.out.println("Legals move are these:" + legalsMove);
+//        System.out.println("Legals move are these:" + legalsMove); //vypisuje prazdne tahy
+
         return legalsMove;
     }
 
-    private static int[] calculateActiveIndexes(final Pieces[] boardConfig, final Alliance alliance) {
+    private static int[] calculateActiveIndexes(final Piece[] boardConfig, final Alliance alliance) {
 
         final int[] result = new int[boardConfig.length];
         int count = 0;
         for (int idx = 0; idx < boardConfig.length; idx++) {
-            final Pieces piece = boardConfig[idx];
-            if (piece != null && piece.getPieceAllegiance() == alliance) { // I need to create this method in class Pieces
+            final Piece piece = boardConfig[idx];
+            if (piece != null && piece.getPieceAllegiance() == alliance) {
                 result[count++] = idx;
             }
         }
         return Arrays.copyOf(result, count);
     }
 
-    private static King establishKing(final int[] activeIndexes, final Pieces[] boardConfig) {
+    private static King establishKing(final int[] activeIndexes, final Piece[] boardConfig) {
 
         for (final int index : activeIndexes) {
-            final Pieces piece = boardConfig[index];
-            if (piece.getPieceType() == Pieces.PieceType.KING) {
+            final Piece piece = boardConfig[index];
+            if (piece.getPieceType() == Types.KING) {
                 return (King) piece;
             }
         }
-        throw new RuntimeException("No king found for player!");
-    }
-
-    static int movePiece(Move bestMove) {
-        return 0; //TODO: more work here
+        //throw new RuntimeException("No king found for player!");
+        return null;
     }
 
     public static class Builder {
 
-        Pieces[] boardPieces;
-        Alliance nextMoveMaker;
+        Piece[] boardPieces;
+        Alliance nextMoveMaker = Alliance.WHITE;
         Pawn enPassantPawn;
 
         public Builder() {
-            this.boardPieces = new Pieces[BoardUtils.NUM_TILES];
+            this.boardPieces = new Piece[BoardUtils.NUM_TILES];
+            this.nextMoveMaker = Alliance.WHITE;
         }
 
-        public Builder setBoardConfig(final Pieces[] boardConfig) {
+        public Builder setBoardConfig(final Piece[] boardConfig) {
             this.boardPieces = boardConfig;
             return this;
         }
 
-        public Builder setPiece(final Pieces piece) {
+        public Builder setPiece(final Piece piece) {
+
             this.boardPieces[piece.getPiecePosition()] = piece;
+
             return this;
         }
 
         public Builder setMoveMaker(final Alliance nextMoveMaker) {
+
             this.nextMoveMaker = nextMoveMaker;
+
             return this;
         }
 
@@ -247,9 +379,15 @@ public final class Chessboard {
             return this;
         }
 
-        public Builder build() {
+        public Builder setBoardConfiguration(Piece[] newBoardConfig) {
+            this.boardPieces = newBoardConfig;
+            return this;
+        }
+
+        public Chessboard build() {
             return new Chessboard(this);
         }
+
     }
 
     /* =========================
@@ -269,4 +407,3 @@ public final class Chessboard {
         }
     }
 }
-

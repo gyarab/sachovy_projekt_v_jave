@@ -19,7 +19,7 @@ import javax.imageio.ImageIO;
  *
  * @author Admin
  */
-public abstract class Pieces {
+public abstract class Piece {
 
     public Alliance pieceAlliance;
     public Types type;
@@ -27,24 +27,36 @@ public abstract class Pieces {
     public int x, y;
     public int col, row, pceCol, pceRow;
     public int color;
-    public Pieces hittingP;
-    public Pieces activeP;
+    public Piece hittingP;
+    public Piece activeP;
+    public int piecePosition;
     public boolean hasmoved, twoStepped;
     private final boolean isFirstMove;
     private final int cachedHashCode;
-    private final int piecePosition;
 
-    public Pieces(int color, int col, int row, final boolean isFirstMove) {
-        this.color = color;
-        this.col = col;
-        this.row = row;
-        x = getX(col);
-        y = getY(row);
-        this.pceCol = col;
-        this.pceRow = row;
+    // GUI konstruktor volající ten hlavní
+    public Piece(int color, int col, int row, final boolean isFirstMove) {
+        this(color == Chesswindowpanel.WHITE ? Alliance.WHITE : Alliance.BLACK,
+                row * 8 + col,
+                isFirstMove);
+    }
+
+    //ENGINE konstruktor
+    public Piece(final Alliance alliance, final int piecePosition, final boolean isFirstMove) {
+        this.pieceAlliance = alliance;
+        // ADD THIS: Sync the int color with the Alliance
+        this.color = alliance.isWhite() ? Chesswindowpanel.WHITE : Chesswindowpanel.BLACK;
+        this.piecePosition = piecePosition;
+        System.out.println("Pozice figurky je:" + piecePosition);
         this.isFirstMove = isFirstMove;
+        // spočítáme col a row z indexu 0..63
+        this.row = piecePosition / 8;
+        this.col = piecePosition % 8;
+        this.pceCol = this.col;
+        this.pceRow = this.row;
+        this.x = getX(this.col);
+        this.y = getY(this.row);
         this.cachedHashCode = computeHashCode();
-        this.piecePosition = getPiecePosition();
     }
 
     public BufferedImage getImage(String imagePath) {
@@ -65,17 +77,16 @@ public abstract class Pieces {
 
     public int getY(int row) {
         return row * Chessboard.SQUARE_SIZE;
-
     }
 
-    public int getCol(int x) {
+    public int getCol() {
         //I addded HALF_SQUARE_SIZE because this piece's x and y is the top left and that is not correct, now after adding HALF_SQUARE_SIZE
         //program will be know, where the object is
         // and to detect its col and row based on the center point of the piece
         return (x + Chessboard.HALF_SQUARE_SIZE) / Chessboard.SQUARE_SIZE;
     }
 
-    public int getRow(int y) {
+    public int getRow() {
         return (y + Chessboard.HALF_SQUARE_SIZE) / Chessboard.SQUARE_SIZE;
     }
 
@@ -122,17 +133,18 @@ public abstract class Pieces {
 
     public int getPieceValue() {
         return type.getPieceValue();
-    } 
+    }
 
-    public Collection<Move> getLegalMoves(final Chessboard board) {
-        System.out.println("Legální tahy jsou" + calculateLegalMoves(board));
+    public Collection<Move> getLegalMoves(Chessboard board) {
+
+        System.out.println("Legální tahy jsou:" + calculateLegalMoves(board));
+
         return calculateLegalMoves(board);
     }
-    
 
     public abstract int locationBonus();
 
-    public abstract Pieces getMovedPiece(Move move);
+    public abstract Piece getMovedPiece(Move move);
 
     public abstract Collection<Move> calculateLegalMoves(final Chessboard board);
 
@@ -141,12 +153,12 @@ public abstract class Pieces {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof Pieces)) {
+        if (!(other instanceof Piece)) {
             return false;
         }
-        final Pieces otherPiece = (Pieces) other;
-        return this.piecePosition == otherPiece.piecePosition && this.type == otherPiece.type &&
-               this.pieceAlliance == otherPiece.pieceAlliance && this.isFirstMove == otherPiece.isFirstMove;
+        final Piece otherPiece = (Piece) other;
+        return this.piecePosition == otherPiece.piecePosition && this.type == otherPiece.type
+                && this.pieceAlliance == otherPiece.pieceAlliance && this.isFirstMove == otherPiece.isFirstMove;
     }
 
     @Override
@@ -155,6 +167,9 @@ public abstract class Pieces {
     }
 
     private int computeHashCode() {
+        if (type == null) {
+            return 0;
+        }
         int result = this.type.hashCode();
         result = 31 * result + this.pieceAlliance.hashCode();
         result = 31 * result + this.piecePosition;
@@ -173,9 +188,12 @@ public abstract class Pieces {
         //So I update it's X and Y based on it's current col and row
         x = getX(col);
         y = getY(row);
-        pceCol = getCol(x); //also I update these previous col and row since the move has been confirmed
+        pceCol = getCol(); //also I update these previous col and row since the move has been confirmed
         //and the piece has moved to a new square
-        pceRow = getRow(y);
+        pceRow = getRow();
+
+        // PŘIDEJ TENTO ŘÁDEK - ZÁCHRANA PŘED TELEPORTACÍ:
+        this.piecePosition = this.pceRow * 8 + this.pceCol;
     }
 
     public void resetPosition() {
@@ -207,35 +225,38 @@ public abstract class Pieces {
         return false;
     }
 
-    public Pieces getHittingP(int targetCol, int targetRow) {
-        for (Pieces pieces : Chesswindowpanel.simPieces) {
-            if (pieces.col == targetCol && pieces.row == targetRow && pieces != this) {
-                return pieces; //It is used to search for a chess piece that is currently at the specified target position
-            }
-        }
-        return null;
+    public Piece getHittingP(Chessboard board, int targetCol, int targetRow) {
+        int targetIndex = targetRow * 8 + targetCol;
+        return board.getPiece(targetIndex);
     }
 
     public boolean isValidSquare(int targetCol, int targetRow) {
 
-        hittingP = getHittingP(targetCol, targetRow);
-
-        if (hittingP == null) { //this square is not occupied by opponent's piece, so it's VACANT
-            return true;
-        } else { //this square is occupied
-            if (hittingP.color != this.color) { //If the color is different, it can be captured
-                return true;
-            } else {   //If the color is the same, the player cannot move to this square
-                hittingP = null;
+        // Získáme figurku, která případně stojí na cílovém poli
+        hittingP = null;
+        for (Piece piece : Chesswindowpanel.simPieces) {
+            if (piece.col == targetCol && piece.row == targetRow && piece != this) {
+                hittingP = piece;
+                break;
             }
         }
-        return false;
+
+        if (hittingP == null) { // Pole je prázdné
+            return true;
+        } else { // Pole je obsazené
+            if (hittingP.color != this.color) { // Můžeme vzít nepřátelskou
+                return true;
+            } else {   // Vlastní figurka, sem nemůžeme
+                hittingP = null;
+                return false; // Přidáno false!
+            }
+        }
     }
 
     public boolean pieceIsOnStraightLine(int targetCol, int targetRow) {
         //When this piece is moving to the left
         for (int c = pceCol - 1; c > targetCol; c--) { //passes all the fields to the left of pceCol until the values are greater than targetCol
-            for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
+            for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
                 if (pieces.col == c && pieces.row == targetRow) { //and check if there is a piece on the square
                     hittingP = pieces;
                     return true;
@@ -244,7 +265,7 @@ public abstract class Pieces {
         }
         //When this piece is moving to the right
         for (int c = pceCol + 1; c < targetCol; c++) { //passes all the fields to the rigth of pceCol until the values are smaller than targetCol
-            for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
+            for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
                 if (pieces.col == c && pieces.row == targetRow) { //and check if there is a piece on the square
                     hittingP = pieces;
                     return true;
@@ -253,7 +274,7 @@ public abstract class Pieces {
         }
         //When this piece is moving up
         for (int r = pceRow - 1; r > targetRow; r--) { //passes all the fields to the up from the pceRow until the values are greater than targetRow
-            for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
+            for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
                 if (pieces.col == targetCol && pieces.row == r) { //and check if there is a piece on the square
                     hittingP = pieces;
                     return true;
@@ -262,7 +283,7 @@ public abstract class Pieces {
         }
         //When this piece is moving down
         for (int r = pceRow + 1; r < targetRow; r++) { //loops all the fields to the down from the pceRow until the values are smaller than targetRow
-            for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
+            for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the simPieces  
                 if (pieces.col == targetCol && pieces.row == r) { //and check if there is a piece on the square
                     hittingP = pieces;
                     return true;
@@ -278,7 +299,7 @@ public abstract class Pieces {
             //Up left
             for (int c = pceCol - 1; c > targetCol; c--) { //passes all the field to the left of the pceCol until the values are greater than targetCol
                 int dif = Math.abs(c - pceCol); //I get the difference of the currently checking col and the pceCol  
-                for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
+                for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
                     if (pieces.col == c && pieces.row == pceRow - dif) { //dif is used to determine the line position -> might be occupied by piece
                         hittingP = pieces;
                         return true;
@@ -288,7 +309,7 @@ public abstract class Pieces {
             //Up right
             for (int c = pceCol + 1; c < targetCol; c++) { //passes all the field to the right of the pceCol until the values are smaller than targetCol
                 int dif = Math.abs(c - pceCol); //I get the difference of the currently checking col and the pceCol  
-                for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
+                for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
                     if (pieces.col == c && pieces.row == pceRow - dif) { //dif is used to determine the line position -> might be occupied by piece
                         hittingP = pieces;
                         return true;
@@ -300,7 +321,7 @@ public abstract class Pieces {
             //Down left
             for (int c = pceCol - 1; c > targetCol; c--) {
                 int dif = Math.abs(c - pceCol); //I get the difference of the currently checking col and the pceCol  
-                for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
+                for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
                     if (pieces.col == c && pieces.row == pceRow + dif) { //dif is used to determine the line position -> might be occupied by piece
                         hittingP = pieces;
                         return true;
@@ -310,7 +331,7 @@ public abstract class Pieces {
             //Down right
             for (int c = pceCol + 1; c < targetCol; c++) {
                 int dif = Math.abs(c - pceCol); //I get the difference of the currently checking col and the pceCol  
-                for (Pieces pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
+                for (Piece pieces : Chesswindowpanel.simPieces) { //I scan the list and check if there is a piece that has the same col and row
                     if (pieces.col == c && pieces.row == pceRow + dif) { //dif is used to determine the line position -> might be occupied by piece
                         hittingP = pieces;
                         return true;
@@ -321,16 +342,28 @@ public abstract class Pieces {
         return false;
     }
 
-    public boolean IsPieceNearTheKing(int targetCol, int targetRow) {
-        for (Pieces pieces : Chesswindowpanel.simPieces) {
-            if (pieces.col == 1 && pieces.row == 0) {
-                if (pieces.col == 6 && pieces.row == 0) {
-                    System.out.println("Skvele");
+    public boolean isPieceNearTheKing(int targetCol, int targetRow) {
+        for (Piece piece : Chesswindowpanel.simPieces) {
+
+            if (piece instanceof King) {
+
+                if (Math.abs(piece.col - targetCol) <= 1
+                        && Math.abs(piece.row - targetRow) <= 1) { //the square is next to the King
+
                     return true;
                 }
             }
         }
         return false;
+    }
+    
+    public Piece getHittingP(int targetCol, int targetRow) {
+        for (Piece pieces : Chesswindowpanel.simPieces) {
+            if (pieces.col == targetCol && pieces.row == targetRow && pieces != this) {
+                return pieces; //It is used to search for a chess piece that is currently at the specified target position
+            }
+        }
+        return null;
     }
 
     public void draw(Graphics2D g2) {
@@ -341,7 +374,13 @@ public abstract class Pieces {
         }
     }
 
+    @Override
+    public String toString() {
+        //TODO dodelat
+        if(type == null){
+            return null;
+        }
+        return type.toString();
+    }
+
 }
-
-
-
