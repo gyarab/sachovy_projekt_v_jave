@@ -28,8 +28,7 @@ public final class MiniMax implements MoveStrategy {
     @Override
     public long getNumBoardsEvaluated() {
         return this.numBoardsEvaluated;
-    }
-    
+    }  
    
     public Move execute(Chessboard board) {
         Move bestMove = MoveFactory.getNullMove();
@@ -101,7 +100,8 @@ public final class MiniMax implements MoveStrategy {
         return lowestSeenValue;
     }
 
-    @Override
+
+   @Override
     public Move execute(final Chessboard board, int searchDepth) {
         final long startTime = System.currentTimeMillis();
         Move bestMove = MoveFactory.getNullMove();
