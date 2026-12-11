@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Chesswindow.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MiniMax.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/b-pawn.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/b-knight.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/w-queen.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/w-knight.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/w-king.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/b-rook.png</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Chesswindowpanel.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Evaluator.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/KeyHandler.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Move.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MoveResult.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MoveStrategy.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/PSQT.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/WhitePlayer.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/PromotionPanel.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/ChessPositionSetter.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Player.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Chess.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/SimpleBoardEvaluator.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/Rook.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/BoardEvaluator.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MoveStatus.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/Types.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Alliance.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MoveGenerator.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/MoveTransition.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Chessboard.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/Piece.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/Pieces/piece/King.java</file>
+            <file>file:/home/mecova/Documents/IOC_Meca(1)/IOC_Meca/src/Chess/StockfishStrategy.java</file>
+        </group>
+    </open-files>
+</project-private>
