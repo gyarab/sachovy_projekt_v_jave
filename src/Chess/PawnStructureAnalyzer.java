@@ -21,6 +21,9 @@ public class PawnStructureAnalyzer {
     public static final int ISOLATED_PAWN_PENALTY = -10;
     public static final int DOUBLED_PAWN_PENALTY = -10;
 
+    private PawnStructureAnalyzer() {
+    }
+
     public static PawnStructureAnalyzer get() {
         return INSTANCE;
     }

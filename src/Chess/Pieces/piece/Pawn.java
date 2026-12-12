@@ -38,7 +38,7 @@ public class Pawn extends Piece {
         }
     }
 
-    // ENGINE delegátor, pokud chceš convenience overload
+    // ENGINE delegátor, pokud chci convenience overload
     public Pawn(final Alliance alliance, final int piecePosition) {
         this(alliance, piecePosition, false);
     }
@@ -103,6 +103,11 @@ public class Pawn extends Piece {
             }
         }
         return false;
+    }
+    
+    @Override
+    public boolean isFirstMove() {
+        return !hasMoved;
     }
 
     @Override

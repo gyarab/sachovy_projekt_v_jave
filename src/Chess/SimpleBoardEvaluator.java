@@ -157,20 +157,21 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
         int knightCount = 0;
         int pawnCount = 0;
         for (final int index : player.getActivePieces()) {
-            final Piece p = player.getBoard().getPiece(index, index);
+            final Piece p = player.getBoard().getPiece(index);
             if (p != null) {
-                score += p.getPieceValue() + p.locationBonus(); //I need to create this methods
-                switch (p.getPieceType()) {
-                    case BISHOP:
-                        bishopCount++;
-                        break;
-                    case KNIGHT:
-                        knightCount++;
-                        break;
-                    case PAWN:
-                        pawnCount++;
-                        break;
-                }
+                System.out.println("Material score for piece at index " + index + ": " + p.getPieceValue() + " + location bonus: " + p.locationBonus());
+            }
+            score += p.getPieceValue() + p.locationBonus();
+            switch (p.getPieceType()) {
+                case BISHOP:
+                    bishopCount++;
+                    break;
+                case KNIGHT:
+                    knightCount++;
+                    break;
+                case PAWN:
+                    pawnCount++;
+                    break;
             }
         }
         final int bishopBonus = (bishopCount == 2 ? TWO_BISHOP_BONUS : NO_BONUS);
@@ -302,8 +303,8 @@ public final class SimpleBoardEvaluator implements BoardEvaluator {
             @Override
             public int apply(final Player p,
                     final int d) {
-                if(p != null){
-                return castle(p);
+                if (p != null) {
+                    return castle(p);
                 }
                 return 0;
             }

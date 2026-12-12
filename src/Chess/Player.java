@@ -64,12 +64,7 @@ public abstract class Player {
     }
 
     public King getPlayerKing() {
-
-        if (playerKing != null) {
-
-            return this.playerKing;
-        }
-        return null;
+        return this.playerKing;
     }
 
     private boolean isTrapped() {
